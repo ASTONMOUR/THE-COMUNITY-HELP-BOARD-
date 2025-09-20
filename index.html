@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>We Help - Community Marketplace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-hands-helping"></i>
+                <h1>We Help</h1>
+                <span class="tagline">Community Marketplace</span>
+            </div>
+            <div class="header-right">
+                <nav class="nav" id="main-nav">
+                    <button class="nav-btn" onclick="showSection('browse')">
+                        <i class="fas fa-search"></i>
+                        Browse Items
+                    </button>
+                    <button class="nav-btn" onclick="showSection('post')">
+                        <i class="fas fa-plus"></i>
+                        Post Item
+                    </button>
+                    <button class="nav-btn" onclick="showSection('my-posts')">
+                        <i class="fas fa-clipboard-list"></i>
+                        My Posts
+                    </button>
+                    <button class="nav-btn" onclick="showSection('messages')">
+                        <i class="fas fa-envelope"></i>
+                        Messages
+                        <span class="notification-badge" id="message-notification" style="display: none;">3</span>
+                    </button>
+                    <button class="nav-btn" onclick="showSection('profile')">
+                        <i class="fas fa-user-cog"></i>
+                        Profile
+                    </button>
+                </nav>
+                <div class="auth-buttons" id="auth-buttons">
+                    <button class="btn-login" onclick="helpBoard.showLoginModal()">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Login
+                    </button>
+                    <button class="btn-signup" onclick="helpBoard.showSignupModal()">
+                        <i class="fas fa-user-plus"></i>
+                        Sign Up
+                    </button>
+                </div>
+                <div class="user-menu" id="user-menu" style="display: none;">
+                    <div class="user-avatar">
+                        <i class="fas fa-user-circle"></i>
+                        <span id="user-name">John Doe</span>
+                    </div>
+                    <button class="btn-logout" onclick="helpBoard.logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="container">
+            <!-- Hero Section -->
+            <!-- Search and Filters Section -->
+            <section class="search-section">
+                <div class="search-container">
+                    <div class="search-bar">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="global-search" placeholder="Search items, services, or help requests..." onkeyup="helpBoard.handleSearch()">
+                        <button class="search-btn" onclick="helpBoard.handleSearch()">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    <div class="location-selector">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <select id="region-select" onchange="helpBoard.handleRegionChange()">
+                            <option value="all">All Regions</option>
+                            <option value="downtown">Downtown</option>
+                            <option value="westside">Westside</option>
+                            <option value="north-end">North End</option>
+                            <option value="east-side">East Side</option>
+                            <option value="central">Central</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="quick-filters">
+                    <button class="filter-btn" data-type="sell" onclick="helpBoard.quickFilter('sell')">
+                        <i class="fas fa-tag"></i> For Sale
+                    </button>
+                    <button class="filter-btn" data-type="lend" onclick="helpBoard.quickFilter('lend')">
+                        <i class="fas fa-handshake"></i> Available
+                    </button>
+                    <button class="filter-btn" data-type="borrow" onclick="helpBoard.quickFilter('borrow')">
+                        <i class="fas fa-hand-holding"></i> Wanted
+                    </button>
+                    <button class="filter-btn" data-type="help" onclick="helpBoard.quickFilter('help')">
+                        <i class="fas fa-hands-helping"></i> Help
+                    </button>
+                    <button class="filter-btn advanced-toggle" onclick="helpBoard.toggleAdvancedFilters()">
+                        <i class="fas fa-sliders-h"></i> Advanced
+                    </button>
+                </div>
+                <div class="advanced-filters" id="advanced-filters" style="display: none;">
+                    <div class="filter-row">
+                        <div class="filter-group">
+                            <label>Price Range</label>
+                            <div class="price-range">
+                                <input type="number" id="price-min" placeholder="Min" min="0">
+                                <span>-</span>
+                                <input type="number" id="price-max" placeholder="Max" min="0">
+                            </div>
+                        </div>
+                        <div class="filter-group">
+                            <label>Distance</label>
+                            <select id="distance-filter">
+                                <option value="all">Any Distance</option>
+                                <option value="1">Within 1 mile</option>
+                                <option value="5">Within 5 miles</option>
+                                <option value="10">Within 10 miles</option>
+                                <option value="25">Within 25 miles</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>Condition</label>
+                            <select id="condition-filter">
+                                <option value="all">Any Condition</option>
+                                <option value="new">New</option>
+                                <option value="excellent">Excellent</option>
+                                <option value="good">Good</option>
+                                <option value="fair">Fair</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>Posted</label>
+                            <select id="date-filter">
+                                <option value="all">Any Time</option>
+                                <option value="today">Today</option>
+                                <option value="week">This Week</option>
+                                <option value="month">This Month</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="filter-actions">
+                        <button class="btn-secondary" onclick="helpBoard.clearFilters()">Clear All</button>
+                        <button class="btn-primary" onclick="helpBoard.applyFilters()">Apply Filters</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="hero" id="hero">
+                <h2>Buy, Sell, Borrow & Lend with Your Community</h2>
+                <p>A trusted marketplace where neighbors connect. Find what you need, sell what you don't, or help others in your community.</p>
+                <div class="hero-actions">
+                    <button class="btn-primary" onclick="showSection('browse')">
+                        <i class="fas fa-search"></i>
+                        Browse Marketplace
+                    </button>
+                    <button class="btn-secondary" onclick="showSection('post')">
+                        <i class="fas fa-plus"></i>
+                        List an Item
+                    </button>
+                </div>
+            </section>
+
+            <!-- Browse Requests Section -->
+            <section class="section" id="browse" style="display: none;">
+                <div class="section-header">
+                    <h2>Marketplace Items</h2>
+                    <div class="filters">
+                        <select id="category-filter" onchange="filterPosts()">
+                            <option value="">All Categories</option>
+                            <option value="household">Household</option>
+                            <option value="transportation">Transportation</option>
+                            <option value="technology">Technology</option>
+                            <option value="childcare">Childcare</option>
+                            <option value="elderly-care">Elderly Care</option>
+                            <option value="other">Other</option>
+                        </select>
+                        <select id="urgency-filter" onchange="filterPosts()">
+                            <option value="">All Urgency</option>
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="posts-grid" id="posts-grid">
+                    <!-- Posts will be dynamically inserted here -->
+                </div>
+            </section>
+
+            <!-- Post Request Section -->
+            <section class="section" id="post" style="display: none;">
+                <div class="section-header">
+                    <h2>List an Item</h2>
+                    <p>Share what you're selling, lending, or need help with in your community.</p>
+                </div>
+                <form class="post-form" id="post-form" onsubmit="submitPost(event)">
+                    <div class="form-group">
+                        <label for="listing-type">Listing Type *</label>
+                        <select id="listing-type" required onchange="helpBoard.handleListingTypeChange()">
+                            <option value="">Select listing type</option>
+                            <option value="sell">🏷️ For Sale</option>
+                            <option value="lend">🤝 Available to Lend</option>
+                            <option value="borrow">🙏 Looking to Borrow</option>
+                            <option value="help">💭 Need Help With</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="title">Item/Service Title *</label>
+                        <input type="text" id="title" required placeholder="What are you listing?">
+                    </div>
+                    <div class="form-group">
+                        <label for="category">Category *</label>
+                        <select id="category" required>
+                            <option value="">Select a category</option>
+                            <option value="household">Household (cleaning, repairs, gardening)</option>
+                            <option value="transportation">Transportation (rides, moving)</option>
+                            <option value="technology">Technology (computer help, setup)</option>
+                            <option value="childcare">Childcare (babysitting, pickup)</option>
+                            <option value="elderly-care">Elderly Care (companionship, errands)</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="description">Description *</label>
+                        <textarea id="description" required rows="4" placeholder="Provide more details about what you need help with"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group" id="price-group" style="display: none;">
+                            <label for="price">Price *</label>
+                            <div class="price-input">
+                                <span class="currency">$</span>
+                                <input type="number" id="price" min="0" step="0.01" placeholder="0.00">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="urgency">Priority *</label>
+                            <select id="urgency" required>
+                                <option value="">Select priority</option>
+                                <option value="low">Low - Flexible timing</option>
+                                <option value="medium">Medium - This week</option>
+                                <option value="high">High - ASAP</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="contact">Contact Method *</label>
+                            <input type="text" id="contact" required placeholder="Phone, email, or preferred contact">
+                        </div>
+                        <div class="form-group">
+                            <label for="condition" id="condition-label" style="display: none;">Condition</label>
+                            <select id="condition" style="display: none;">
+                                <option value="new">New</option>
+                                <option value="excellent">Excellent</option>
+                                <option value="good">Good</option>
+                                <option value="fair">Fair</option>
+                                <option value="poor">Poor</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="location">General Location</label>
+                        <input type="text" id="location" placeholder="Neighborhood or area (optional)">
+                    </div>
+                    <div class="form-group">
+                        <label class="checkbox-label privacy-option">
+                            <input type="checkbox" id="private-listing" onchange="helpBoard.handlePrivateListingToggle()">
+                            <span class="checkmark"></span>
+                            <span class="privacy-text">
+                                <strong>Private Listing</strong>
+                                <small>Only visible to selected users</small>
+                            </span>
+                        </label>
+                        <div id="private-users" class="private-users-section" style="display: none;">
+                            <label>Select users who can see this listing:</label>
+                            <div class="user-selector">
+                                <input type="text" id="user-search" placeholder="Search users by name or email..." onkeyup="helpBoard.searchUsers()">
+                                <div id="user-results" class="user-results"></div>
+                                <div id="selected-users" class="selected-users"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="images">Photos (Optional)</label>
+                        <div class="image-upload-area" onclick="document.getElementById('images').click()">
+                            <i class="fas fa-camera"></i>
+                            <p>Click to add photos of your item</p>
+                            <small>You can upload up to 5 images (JPG, PNG, GIF)</small>
+                        </div>
+                        <input type="file" id="images" multiple accept="image/*" style="display: none;" onchange="helpBoard.handleImageUpload(event)">
+                        <div id="image-preview" class="image-preview"></div>
+                    </div>
+                    <button type="submit" class="btn-primary" id="submit-btn">
+                        <div class="btn-content">
+                            <i class="fas fa-paper-plane" id="submit-icon"></i>
+                            <span id="submit-text">List Item</span>
+                        </div>
+                        <div class="btn-loading" id="submit-loading" style="display: none;">
+                            <div class="spinner"></div>
+                            <span>Publishing...</span>
+                        </div>
+                    </button>
+                </form>
+            </section>
+
+            <!-- My Posts Section -->
+            <section class="section" id="my-posts" style="display: none;">
+                <div class="section-header">
+                    <h2>My Listings</h2>
+                    <p>Manage your marketplace listings and private posts.</p>
+                    <div class="post-tabs">
+                        <button class="tab-btn active" onclick="helpBoard.switchPostTab('public')">Public Posts</button>
+                        <button class="tab-btn" onclick="helpBoard.switchPostTab('private')">Private Posts</button>
+                        <button class="tab-btn" onclick="helpBoard.switchPostTab('archived')">Archived</button>
+                    </div>
+                </div>
+                <div class="posts-grid" id="my-posts-grid">
+                    <!-- User's posts will be displayed here -->
+                </div>
+            </section>
+
+            <!-- Profile Section -->
+            <section class="section" id="profile" style="display: none;">
+                <div class="section-header">
+                    <h2>Profile Settings</h2>
+                    <p>Manage your account information and preferences.</p>
+                </div>
+                <div class="profile-container">
+                    <div class="profile-sidebar">
+                        <div class="profile-avatar">
+                            <div class="avatar-circle">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <button class="btn-secondary" onclick="helpBoard.changeAvatar()">
+                                <i class="fas fa-camera"></i>
+                                Change Photo
+                            </button>
+                        </div>
+                        <div class="profile-stats">
+                            <div class="stat-item">
+                                <span class="stat-number" id="total-listings">0</span>
+                                <span class="stat-label">Total Listings</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number" id="active-listings">0</span>
+                                <span class="stat-label">Active</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number" id="member-since">2024</span>
+                                <span class="stat-label">Member Since</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-content">
+                        <form class="profile-form" id="profile-form" onsubmit="helpBoard.updateProfile(event)">
+                            <div class="form-section">
+                                <h3>Personal Information</h3>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="profile-firstname">First Name</label>
+                                        <input type="text" id="profile-firstname" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="profile-lastname">Last Name</label>
+                                        <input type="text" id="profile-lastname" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="profile-email">Email Address</label>
+                                    <input type="email" id="profile-email" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="profile-phone">Phone Number</label>
+                                    <input type="tel" id="profile-phone">
+                                </div>
+                                <div class="form-group">
+                                    <label for="profile-location">Location</label>
+                                    <input type="text" id="profile-location" placeholder="City, State">
+                                </div>
+                                <div class="form-group">
+                                    <label for="profile-bio">About Me</label>
+                                    <textarea id="profile-bio" rows="3" placeholder="Tell the community about yourself..."></textarea>
+                                </div>
+                            </div>
+                            
+                            <div class="form-section">
+                                <h3>Preferences</h3>
+                                <div class="form-group">
+                                    <label for="default-region">Default Region</label>
+                                    <select id="default-region">
+                                        <option value="downtown">Downtown</option>
+                                        <option value="westside">Westside</option>
+                                        <option value="north-end">North End</option>
+                                        <option value="east-side">East Side</option>
+                                        <option value="central">Central</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="search-radius">Default Search Radius</label>
+                                    <select id="search-radius">
+                                        <option value="5">5 miles</option>
+                                        <option value="10">10 miles</option>
+                                        <option value="25">25 miles</option>
+                                        <option value="50">50 miles</option>
+                                    </select>
+                                </div>
+                                <div class="form-group checkbox-group">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="email-notifications">
+                                        <span class="checkmark"></span>
+                                        Receive email notifications for new messages
+                                    </label>
+                                </div>
+                                <div class="form-group checkbox-group">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="location-sharing">
+                                        <span class="checkmark"></span>
+                                        Share precise location with nearby users
+                                    </label>
+                                </div>
+                                <div class="form-group checkbox-group">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="auto-archive">
+                                        <span class="checkmark"></span>
+                                        Auto-archive listings after 30 days
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="form-section">
+                                <h3>Privacy & Security</h3>
+                                <div class="form-group">
+                                    <label for="profile-visibility">Profile Visibility</label>
+                                    <select id="profile-visibility">
+                                        <option value="public">Public - Anyone can see my profile</option>
+                                        <option value="community">Community - Only We Help users</option>
+                                        <option value="private">Private - Only people I choose</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <button type="button" class="btn-secondary" onclick="helpBoard.changePassword()">
+                                        <i class="fas fa-key"></i>
+                                        Change Password
+                                    </button>
+                                </div>
+                                <div class="form-group danger-zone">
+                                    <h4>Danger Zone</h4>
+                                    <button type="button" class="btn-danger" onclick="helpBoard.deleteAccount()">
+                                        <i class="fas fa-trash"></i>
+                                        Delete Account
+                                    </button>
+                                    <small>This action cannot be undone</small>
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="button" class="btn-secondary" onclick="helpBoard.cancelProfileEdit()">
+                                    Cancel
+                                </button>
+                                <button type="submit" class="btn-primary">
+                                    <i class="fas fa-save"></i>
+                                    Save Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Messages Section -->
+            <section class="section" id="messages" style="display: none;">
+                <div class="section-header">
+                    <h2>Messages</h2>
+                    <p>Private conversations and item sharing requests</p>
+                    <button class="btn-primary" onclick="helpBoard.showComposeMessage()">
+                        <i class="fas fa-plus"></i>
+                        New Message
+                    </button>
+                </div>
+                
+                <div class="messages-container">
+                    <!-- Message Sidebar -->
+                    <div class="messages-sidebar">
+                        <div class="message-tabs">
+                            <button class="message-tab active" onclick="helpBoard.switchMessageTab('inbox')">
+                                <i class="fas fa-inbox"></i>
+                                Inbox
+                                <span class="tab-count" id="inbox-count">5</span>
+                            </button>
+                            <button class="message-tab" onclick="helpBoard.switchMessageTab('sent')">
+                                <i class="fas fa-paper-plane"></i>
+                                Sent
+                                <span class="tab-count" id="sent-count">8</span>
+                            </button>
+                            <button class="message-tab" onclick="helpBoard.switchMessageTab('private-requests')">
+                                <i class="fas fa-user-secret"></i>
+                                Private Requests
+                                <span class="tab-count" id="private-count">3</span>
+                            </button>
+                        </div>
+                        
+                        <div class="message-list" id="message-list">
+                            <!-- Message threads will be populated here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Message Content -->
+                    <div class="message-content">
+                        <div class="message-placeholder" id="message-placeholder">
+                            <i class="fas fa-envelope-open"></i>
+                            <h3>Select a conversation</h3>
+                            <p>Choose a message from the sidebar to start reading</p>
+                        </div>
+                        
+                        <div class="message-thread" id="message-thread" style="display: none;">
+                            <div class="thread-header">
+                                <div class="thread-user-info">
+                                    <div class="thread-avatar">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <div class="thread-details">
+                                        <h4 id="thread-user-name">John Doe</h4>
+                                        <span id="thread-user-location">Downtown</span>
+                                    </div>
+                                </div>
+                                <div class="thread-actions">
+                                    <button class="btn-secondary btn-small" onclick="helpBoard.viewUserProfile()">
+                                        <i class="fas fa-user"></i>
+                                        View Profile
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="thread-messages" id="thread-messages">
+                                <!-- Messages will be populated here -->
+                            </div>
+                            
+                            <div class="thread-reply">
+                                <div class="reply-form">
+                                    <textarea id="reply-message" placeholder="Type your message..." rows="3"></textarea>
+                                    <div class="reply-actions">
+                                        <button class="btn-secondary" onclick="helpBoard.attachFile()">
+                                            <i class="fas fa-paperclip"></i>
+                                        </button>
+                                        <button class="btn-primary" onclick="helpBoard.sendReply()">
+                                            <i class="fas fa-paper-plane"></i>
+                                            Send
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Community Help Board</h3>
+                    <p>Building stronger communities through mutual support and assistance.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#" onclick="showSection('browse')">Browse Requests</a></li>
+                        <li><a href="#" onclick="showSection('post')">Post Request</a></li>
+                        <li><a href="#" onclick="showSection('my-posts')">My Posts</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <p>Questions or feedback?</p>
+                    <p>Email: support@communityhelp.com</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Community Help Board. Made with ❤️ for the community.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- AI Chatbot -->
+    <div class="chatbot-container" id="chatbot-container">
+        <div class="chatbot-header">
+            <div class="chatbot-title">
+                <i class="fas fa-robot"></i>
+                <span>Help Assistant</span>
+            </div>
+            <button class="chatbot-close" onclick="helpBoard.toggleChatbot()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="chatbot-messages" id="chatbot-messages">
+            <div class="chatbot-message bot-message">
+                <div class="message-avatar">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="message-content">
+                    <p>Hi! I'm your Community Help Assistant. I can help you:</p>
+                    <ul>
+                        <li>Find the right category for your request</li>
+                        <li>Write better descriptions</li>
+                        <li>Navigate the platform</li>
+                        <li>Answer questions about community guidelines</li>
+                    </ul>
+                    <p>How can I assist you today?</p>
+                </div>
+            </div>
+        </div>
+        <div class="chatbot-input-area">
+            <input type="text" id="chatbot-input" placeholder="Type your question..." onkeypress="helpBoard.handleChatKeyPress(event)">
+            <button onclick="helpBoard.sendChatMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal" id="login-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Welcome Back!</h2>
+                <button class="modal-close" onclick="helpBoard.closeModal('login-modal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form class="auth-form" id="login-form" onsubmit="helpBoard.login(event)">
+                <div class="form-group">
+                    <label for="login-email">Email Address</label>
+                    <input type="email" id="login-email" required placeholder="your@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" required placeholder="Your password">
+                </div>
+                <button type="submit" class="btn-primary full-width">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Sign In
+                </button>
+            </form>
+            <div class="auth-switch">
+                <p>Don't have an account? <a href="#" onclick="helpBoard.switchToSignup()">Sign up here</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div class="modal" id="signup-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Join We Help!</h2>
+                <button class="modal-close" onclick="helpBoard.closeModal('signup-modal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form class="auth-form" id="signup-form" onsubmit="helpBoard.signup(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="signup-firstname">First Name</label>
+                        <input type="text" id="signup-firstname" required placeholder="John">
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-lastname">Last Name</label>
+                        <input type="text" id="signup-lastname" required placeholder="Doe">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="signup-email">Email Address</label>
+                    <input type="email" id="signup-email" required placeholder="your@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="signup-password">Password</label>
+                    <input type="password" id="signup-password" required placeholder="At least 6 characters">
+                </div>
+                <div class="form-group">
+                    <label for="signup-phone">Phone Number</label>
+                    <input type="tel" id="signup-phone" placeholder="(555) 123-4567">
+                </div>
+                <div class="form-group">
+                    <label for="signup-location">Your Location</label>
+                    <input type="text" id="signup-location" placeholder="City, State">
+                </div>
+                <div class="form-group checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="terms-checkbox" required>
+                        <span class="checkmark"></span>
+                        I agree to the <a href="#" onclick="helpBoard.showTerms()">Terms of Service</a> and <a href="#" onclick="helpBoard.showPrivacy()">Privacy Policy</a>
+                    </label>
+                </div>
+                <button type="submit" class="btn-primary full-width">
+                    <i class="fas fa-user-plus"></i>
+                    Create Account
+                </button>
+            </form>
+            <div class="auth-switch">
+                <p>Already have an account? <a href="#" onclick="helpBoard.switchToLogin()">Sign in here</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Compose Message Modal -->
+    <div class="modal" id="compose-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Send Private Request</h2>
+                <button class="modal-close" onclick="helpBoard.closeModal('compose-modal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form class="compose-form" id="compose-form" onsubmit="helpBoard.sendPrivateMessage(event)">
+                <div class="form-group">
+                    <label for="compose-to">Send to:</label>
+                    <div class="user-selector-compose">
+                        <input type="text" id="compose-user-search" placeholder="Search users by name or email..." onkeyup="helpBoard.searchUsersForCompose()">
+                        <div id="compose-user-results" class="user-results"></div>
+                        <div id="compose-selected-user" class="selected-user-compose"></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="compose-item-type">Request Type</label>
+                    <select id="compose-item-type" required>
+                        <option value="">Select type</option>
+                        <option value="borrow">🙏 Want to Borrow</option>
+                        <option value="share">🤝 Want to Share/Lend</option>
+                        <option value="help">💭 Need Help With</option>
+                        <option value="general">💬 General Message</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="compose-subject">Subject</label>
+                    <input type="text" id="compose-subject" required placeholder="What's this about?">
+                </div>
+                <div class="form-group">
+                    <label for="compose-message">Message</label>
+                    <textarea id="compose-message" required rows="6" placeholder="Describe what you need or want to share..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="compose-urgent">
+                        <span class="checkmark"></span>
+                        Mark as urgent
+                    </label>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="helpBoard.closeModal('compose-modal')">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-paper-plane"></i>
+                        Send Message
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Floating Action Buttons -->
+    <div class="fab-container">
+        <div class="fab-main" id="fab-main" onclick="helpBoard.toggleFAB()">
+            <i class="fas fa-plus" id="fab-icon"></i>
+        </div>
+        <div class="fab-options" id="fab-options">
+            <div class="fab-option" onclick="showSection('post'); helpBoard.closeFAB();" data-tooltip="Create Listing">
+                <i class="fas fa-plus"></i>
+            </div>
+            <div class="fab-option" onclick="helpBoard.toggleChatbot(); helpBoard.closeFAB();" data-tooltip="AI Assistant">
+                <i class="fas fa-robot"></i>
+            </div>
+            <div class="fab-option" onclick="showSection('browse'); helpBoard.closeFAB();" data-tooltip="Search Items">
+                <i class="fas fa-search"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chatbot Toggle Button -->
+    <div class="chatbot-toggle" id="chatbot-toggle" onclick="helpBoard.toggleChatbot()" style="display: none;">
+        <i class="fas fa-comments"></i>
+        <span class="chatbot-badge">AI</span>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

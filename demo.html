@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Help Board - Local Resource Sharing</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f7fa;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            transition: opacity 0.3s;
+        }
+
+        .nav-links a:hover {
+            opacity: 0.8;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .search-bar {
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            font-size: 1rem;
+            border: none;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 5px;
+            top: 5px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .search-btn:hover {
+            background: #ff5252;
+        }
+
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .filters {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .posts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .post-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .post-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .post-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .post-content {
+            padding: 1.5rem;
+        }
+
+        .post-type {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            background: #e3f2fd;
+            color: #1976d2;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .post-type.request {
+            background: #fce4ec;
+            color: #c2185b;
+        }
+
+        .post-type.task {
+            background: #e8f5e8;
+            color: #388e3c;
+        }
+
+        .post-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .post-description {
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .post-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid #eee;
+        }
+
+        .post-author {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff6b6b, #ff8e53);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .location {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a6fd8;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .footer {
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 4rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .posts-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .filter-group {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="nav">
+            <div class="logo">🏠 Community Help Board</div>
+            <div class="nav-links">
+                <a href="#browse">Browse</a>
+                <a href="#post">Post Item</a>
+                <a href="#messages">Messages</a>
+                <a href="#profile">Profile</a>
+            </div>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1>Share, Borrow, Connect</h1>
+        <p>Your local community resource sharing platform</p>
+        <div class="search-bar">
+            <input type="text" placeholder="Search for items, services, or help requests...">
+            <button class="search-btn">Search</button>
+        </div>
+    </section>
+
+    <main class="main-content">
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number">1,247</div>
+                <div class="stat-label">Active Items</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">892</div>
+                <div class="stat-label">Community Members</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">356</div>
+                <div class="stat-label">Successful Exchanges</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">4.8</div>
+                <div class="stat-label">Average Rating</div>
+            </div>
+        </div>
+
+        <div class="filters">
+            <div class="filter-group">
+                <span>Filter by:</span>
+                <button class="filter-btn active">All</button>
+                <button class="filter-btn">Offers</button>
+                <button class="filter-btn">Requests</button>
+                <button class="filter-btn">Tasks</button>
+                <button class="filter-btn">Tools</button>
+                <button class="filter-btn">Books</button>
+                <button class="filter-btn">Services</button>
+            </div>
+        </div>
+
+        <div class="posts-grid">
+            <div class="post-card">
+                <div class="post-image">📚 Books Collection</div>
+                <div class="post-content">
+                    <span class="post-type">Offer</span>
+                    <h3 class="post-title">Lending Library - Programming Books</h3>
+                    <p class="post-description">Collection of programming and tech books available for borrowing. JavaScript, Python, React, and more!</p>
+                    <div class="post-meta">
+                        <div class="post-author">
+                            <div class="avatar">JS</div>
+                            <div>
+                                <div>John Smith</div>
+                                <div class="location">📍 0.3 miles away</div>
+                            </div>
+                        </div>
+                        <div class="post-actions">
+                            <button class="btn btn-primary">Contact</button>
+                            <button class="btn btn-secondary">Save</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="post-card">
+                <div class="post-image">🔧 Power Drill</div>
+                <div class="post-content">
+                    <span class="post-type request">Request</span>
+                    <h3 class="post-title">Need Power Drill for Weekend Project</h3>
+                    <p class="post-description">Looking to borrow a cordless drill for a home improvement project. Only need it for Saturday morning.</p>
+                    <div class="post-meta">
+                        <div class="post-author">
+                            <div class="avatar">MJ</div>
+                            <div>
+                                <div>Maria Johnson</div>
+                                <div class="location">📍 0.7 miles away</div>
+                            </div>
+                        </div>
+                        <div class="post-actions">
+                            <button class="btn btn-primary">Help Out</button>
+                            <button class="btn btn-secondary">Save</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="post-card">
+                <div class="post-image">🌱 Garden Help</div>
+                <div class="post-content">
+                    <span class="post-type task">Task</span>
+                    <h3 class="post-title">Community Garden Cleanup</h3>
+                    <p class="post-description">Join us for a community garden cleanup this Saturday! Pizza and refreshments provided for volunteers.</p>
+                    <div class="post-meta">
+                        <div class="post-author">
+                            <div class="avatar">CG</div>
+                            <div>
+                                <div>Community Garden</div>
+                                <div class="location">📍 1.2 miles away</div>
+                            </div>
+                        </div>
+                        <div class="post-actions">
+                            <button class="btn btn-primary">Join Task</button>
+                            <button class="btn btn-secondary">Save</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="post-card">
+                <div class="post-image">🎸 Guitar Lessons</div>
+                <div class="post-content">
+                    <span class="post-type">Offer</span>
+                    <h3 class="post-title">Free Guitar Lessons for Beginners</h3>
+                    <p class="post-description">Experienced guitar teacher offering free lessons to neighborhood kids and adults. Basic chords and songs.</p>
+                    <div class="post-meta">
+                        <div class="post-author">
+                            <div class="avatar">DW</div>
+                            <div>
+                                <div>David Wilson</div>
+                                <div class="location">📍 0.5 miles away</div>
+                            </div>
+                        </div>
+                        <div class="post-actions">
+                            <button class="btn btn-primary">Learn More</button>
+                            <button class="btn btn-secondary">Save</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="post-card">
+                <div class="post-image">🚗 Car Ride</div>
+                <div class="post-content">
+                    <span class="post-type request">Request</span>
+                    <h3 class="post-title">Ride to Airport Tomorrow</h3>
+                    <p class="post-description">Need a ride to the airport tomorrow at 6 AM. Happy to pay for gas and a little extra for the early hour!</p>
+                    <div class="post-meta">
+                        <div class="post-author">
+                            <div class="avatar">LB</div>
+                            <div>
+                                <div>Lisa Brown</div>
+                                <div class="location">📍 0.2 miles away</div>
+                            </div>
+                        </div>
+                        <div class="post-actions">
+                            <button class="btn btn-primary">Offer Ride</button>
+                            <button class="btn btn-secondary">Save</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="post-card">
+                <div class="post-image">🍯 Local Honey</div>
+                <div class="post-content">
+                    <span class="post-type">Offer</span>
+                    <h3 class="post-title">Fresh Local Honey for Sale</h3>
+                    <p class="post-description">Raw, unprocessed honey from our backyard beehives. $12 per jar, supports local bee population.</p>
+                    <div class="post-meta">
+                        <div class="post-author">
+                            <div class="avatar">TM</div>
+                            <div>
+                                <div>Tom Miller</div>
+                                <div class="location">📍 0.9 miles away</div>
+                            </div>
+                        </div>
+                        <div class="post-actions">
+                            <button class="btn btn-primary">Buy Now</button>
+                            <button class="btn btn-secondary">Save</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2024 Community Help Board. Building stronger communities, one connection at a time.</p>
+    </footer>
+
+    <script>
+        // Add some basic interactivity
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Simulate search functionality
+        document.querySelector('.search-btn').addEventListener('click', function() {
+            const searchTerm = document.querySelector('.search-bar input').value;
+            if (searchTerm) {
+                alert(`Searching for: "${searchTerm}"`);
+            }
+        });
+
+        // Add click handlers for post actions
+        document.querySelectorAll('.btn-primary').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                alert('Feature coming soon! This would open the contact/action modal.');
+            });
+        });
+    </script>
+</body>
+</html>
